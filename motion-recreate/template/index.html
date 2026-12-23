@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>remake</title>
+<style>
+@font-face{font-family:Arch;src:url(assets/fonts/Archivo-var.ttf);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Tight;src:url(assets/fonts/InterTight.ttf);font-weight:100 900}
+*{margin:0;box-sizing:border-box}html,body{overflow:hidden;background:#000}
+#root{position:relative;overflow:hidden}
+.sc,.f{position:absolute;inset:0;width:100%;height:100%}.sc{overflow:hidden;display:none}img,canvas{position:absolute;display:block}
+</style></head><body><div id="root">
+<!-- one .sc per shot; inside it one element per layer of BREAKDOWN.md, back to front -->
+</div>
+<script>
+/* ---- settings: size, beat (from ref/beats.json or your track), length ---- */
+window.__size=[1920,1080];const B=.411,b=n=>n*B;window.__dur=b(8);
+/* where real motion blur is needed: [from s, to s, samples]. Slow parts 1, moves 6-8, slams and spins 12-22 */
+window.__blur=[];
+/* ---- helpers: every value is worked out from t, so any frame can be drawn on its own ---- */
+const $=i=>document.getElementById(i),[W,H]=window.__size,cl=(x,a=0,c=1)=>Math.min(c,Math.max(a,x)),lerp=(a,c,p)=>a+(c-a)*p,P=(t,s,d)=>cl((t-s)/d);
+const oE=p=>p>=1?1:1-2**(-10*p),oC=p=>1-(1-p)**3,oQ=p=>1-(1-p)**5,iC=p=>p**3,iE=p=>p<=0?0:2**(10*p-10),io=p=>p<.5?16*p**5:1-(-2*p+2)**5/2,ioS=p=>p*p*(3-2*p),back=(p,s=1.6)=>1+(s+1)*(p-1)**3+s*(p-1)**2;
+/* a curve measured by the study (cubic-bezier numbers in DNA.md) */
+const bez=(x1,y1,x2,y2)=>p=>{if(p<=0||p>=1)return cl(p);let u=p;for(let i=0;i<20;i++){const x=3*(1-u)**2*u*x1+3*(1-u)*u*u*x2+u**3-p,d=3*(1-u)**2*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(x)<1e-5||Math.abs(d)<1e-6)break;u=cl(u-x/d)}return 3*(1-u)**2*u*y1+3*(1-u)*u*u*y2+u**3};
+/* a value through keys [[time, value, ease into it], ...] */
+const keys=(t,k)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0])return lerp(k[i-1][1],k[i][1],(k[i][2]||ioS)((t-k[i-1][0])/(k[i][0]-k[i-1][0])));return k.at(-1)[1]};
+const set=(e,o)=>{for(const k in o)e.style[k]=o[k]},show=(id,on)=>{$(id).style.display=on?'block':'none';return on};
+const shots=[]; /* [id, from s, to s, t=>{...}] */
+function frame(t){for(const[id,a,z,fn]of shots)if(show(id,t>=a&&t<z))fn(t)}
+window.__frame=frame;set($('root'),{width:W+'px',height:H+'px'});
+/* images used only on a canvas go in here so they are loaded before frame 1 */
+const pics=[];
+window.__ready=Promise.all([document.fonts.load('900 100px Arch'),document.fonts.load('600 60px Tight'),...[...document.images,...pics].map(i=>i.decode())]).then(()=>{window.__setup&&window.__setup();frame(0);return true});
+/* open index.html?play in a browser to watch it live */
+if(location.search==='?play')window.__ready.then(()=>{const s=performance.now();(function r(){frame((performance.now()-s)/1000%window.__dur);requestAnimationFrame(r)})()});
+</script></body></html>

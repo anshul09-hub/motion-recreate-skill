@@ -1,0 +1,7 @@
+numpy
+opencv-python
+scipy
+librosa
+soundfile
+yt-dlp
+rembg[cpu]
