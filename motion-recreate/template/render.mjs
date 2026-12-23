@@ -3,7 +3,9 @@
 import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';
 import pp from 'puppeteer';
 const [mode,...a]=process.argv.slice(2);const out=mode==='stills'?a.shift():0,scale=a.shift();
-const br=await pp.launch({headless:true,args:['--allow-file-access-from-files','--enable-gpu',...(process.platform==='win32'?['--use-angle=d3d11']:[]),'--force-color-profile=srgb','--hide-scrollbars','--force-device-scale-factor='+scale]});
+// uses puppeteer's own browser; if that isn't there, the Chrome or Edge already on this computer
+const own=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(f=>f&&fs.existsSync(f));
+const opt={headless:true,args:['--allow-file-access-from-files','--enable-gpu',...(process.platform==='win32'?['--use-angle=d3d11']:[]),'--force-color-profile=srgb','--hide-scrollbars','--force-device-scale-factor='+scale]};const br=await pp.launch(opt).catch(e=>{if(!own)throw e;return pp.launch({...opt,executablePath:own})});
 const pg=await br.newPage();let bad=0;pg.on('pageerror',e=>{bad=1;console.error('ERR',e.message)});
 const url=pathToFileURL(path.resolve('index.html')).href;await pg.goto(url);const [W,H]=await pg.evaluate(()=>window.__size);
 await pg.setViewport({width:W,height:H,deviceScaleFactor:+scale});await pg.evaluate(()=>window.__ready);const blur=await pg.evaluate(()=>window.__blur||[]);

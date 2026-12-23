@@ -15,7 +15,8 @@ Same picture = a copy. Same subject but worse movement = slop.
 ## 0. First run (do this yourself, don't send the user off to install things)
 Check for Python 3.10+, Node 20+ and ffmpeg, and install what is missing with the system's package manager after telling
 the user. Then `pip install -r requirements.txt` from this skill's folder. In each new project, run `npm install`
-and then `npx puppeteer browsers install chrome` once (the second one gets the browser that draws the frames).
+and then `npx puppeteer browsers install chrome` once (the second one gets the browser that draws the frames; if it fails, `render.mjs` uses the Chrome or Edge
+already installed, or the path in `CHROME_PATH`).
 
 ## 1. Study (never skip, never from 8 stills)
 ```
